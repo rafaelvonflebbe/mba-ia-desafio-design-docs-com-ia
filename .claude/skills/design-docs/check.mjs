@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // Uso: node check.mjs [raiz-do-repo]
-// 1) valida .tmp/ledger.md: cada linha precisa existir na transcrição (citação literal) ou no código (arquivo + símbolo)
+// 1) valida .claude/processo/ledger.md: cada linha precisa existir na transcrição (citação literal) ou no código (arquivo + símbolo)
 // 2) critérios de aceite do desafio. ✘ = falhou. [heurística] = sinal baseado em palavra-chave, conferir a olho.
 import { readFileSync, readdirSync, existsSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
@@ -80,7 +80,7 @@ const git = (args) => {
 };
 
 // ---------- ledger ----------
-const ledgerPath = '.tmp/ledger.md';
+const ledgerPath = '.claude/processo/ledger.md';
 const ledger = read(ledgerPath);
 const ledgerLocs = new Set();
 group(`ledger (${ledgerPath})`);
@@ -255,10 +255,10 @@ group('README');
 
 group('Consistência');
 {
-  // docs/ só recebe o que o desafio pede; arquivo de trabalho fica em .tmp/
+  // docs/ só recebe o que o desafio pede
   const entregaveis = new Set(['PRD.md', 'RFC.md', 'FDD.md', 'TRACKER.md', 'adrs']);
   const extras = (existsSync(join(root, 'docs')) ? readdirSync(join(root, 'docs')) : []).filter((f) => !entregaveis.has(f));
-  if (extras.length) warn(`entradas em docs/ fora da estrutura pedida (mova para .tmp/): ${extras.join(', ')}`);
+  if (extras.length) warn(`entradas em docs/ fora da estrutura pedida (mova para fora de docs/): ${extras.join(', ')}`);
   // Arquivo que a feature vai criar só pode ser citado com "(novo)" na mesma linha.
   const corpus = Object.entries(docsText).concat(adrs.map((f) => [`docs/adrs/${f}`, read(`docs/adrs/${f}`) ?? '']));
   const ghost = [];
@@ -278,7 +278,8 @@ group('Código intacto');
   else {
     const changed = [
       // fase-2/ foi removido pelo próprio repositório base, não conta como alteração do aluno
-      ...(git(['diff', '--name-only', base, '--', '.', ':(exclude)README.md', ':(exclude).gitignore', ':(exclude)docs', ':(exclude)fase-2']) ?? '').split('\n').filter(Boolean),
+      // fase-2/ foi removido pelo próprio repositório base e .claude/ guarda esta skill: nenhum dos dois é código da aplicação
+      ...(git(['diff', '--name-only', base, '--', '.', ':(exclude)README.md', ':(exclude).gitignore', ':(exclude)docs', ':(exclude)fase-2', ':(exclude).claude']) ?? '').split('\n').filter(Boolean),
       ...(git(['status', '--porcelain', '--untracked-files=all', '--', 'src', 'prisma', 'tests']) ?? '').split('\n').filter(Boolean).map((l) => l.slice(3).trim()),
     ];
     check(!changed.length, 'src/, prisma/, tests/, configurações e TRANSCRICAO.md iguais ao commit raiz', `alterados: ${show(changed)}`);

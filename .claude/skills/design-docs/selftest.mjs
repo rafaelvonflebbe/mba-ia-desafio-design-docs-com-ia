@@ -30,6 +30,7 @@ try {
   for (const f of CODIGO) w(f, readFileSync(join(repo, f)));
   w('README.md', '# enunciado ☐');
   w('docs/PRD.md', '# x');
+  w('.claude/skills/design-docs/SKILL.md', '# v1');
   git('init', '-q');
   git('add', '-A');
   git('-c', 'user.email=t@t', '-c', 'user.name=t', 'commit', '-qm', 'base');
@@ -110,9 +111,10 @@ prompt 2
 - iteração 1
 - iteração 2
 `);
-  w('.tmp/ledger.md', `# Ledger\n## Transcrição\n\n| ID | Tipo | Conteúdo | Localização | Citação |\n|---|---|---|---|---|\n| T-001 | REQUISITO | x | [09:02] Marcos | qualquer coisa abaixo de 10 segundos |\n
+  w('.claude/processo/ledger.md', `# Ledger\n## Transcrição\n\n| ID | Tipo | Conteúdo | Localização | Citação |\n|---|---|---|---|---|\n| T-001 | REQUISITO | x | [09:02] Marcos | qualquer coisa abaixo de 10 segundos |\n
 ## Código\n\n| ID | Tipo | Conteúdo | Arquivo | Símbolo |\n|---|---|---|---|---|\n| C-001 | GANCHO | x | src/modules/orders/order.service.ts | changeStatus |\n`);
 
+  w('.claude/skills/design-docs/SKILL.md', '# v2'); // skill versionada e editada depois: não é código da aplicação
   expect('repo completo passa em tudo', run(), true);
 
   w('docs/TRACKER.md', r('docs/TRACKER.md').replace('[09:17] Larissa', '[23:59] Diego').replace('CODIGO | src/app.ts', 'CODIGO | src/app/controller.ts'));
@@ -129,7 +131,7 @@ prompt 2
     if (!failed(out.stdout, frag, prefix)) process.exitCode = 1;
   }
 
-  w('.tmp/ledger.md', r('.tmp/ledger.md')
+  w('.claude/processo/ledger.md', r('.claude/processo/ledger.md')
     .replace('qualquer coisa abaixo de 10 segundos', 'frase que ninguém disse nesta reuniao')
     .replace('| changeStatus |', '| metodoInexistente |')
     .concat('| T-002 | DECISAO | linha na tabela errada | [09:02] Marcos | qualquer coisa abaixo de 10 segundos |\n'));

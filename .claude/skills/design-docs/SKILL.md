@@ -17,10 +17,12 @@ Faça **uma etapa por vez**, no máximo que foi pedido. Nunca gere o pacote inte
 5. Cada documento tem sua altura. Conteúdo repetido entre documentos está no lugar errado:
    PRD = por que e o quê · RFC = o que propomos e por quê (2 a 4 páginas) · ADR = por que decidimos assim · FDD = como construir.
 6. O desenho que o desafio pede de você (códigos `WEBHOOK_*`, payloads, tabelas) pode ser criado. Número, prazo ou comportamento que a reunião definiu vem do ledger. O que for escolha sua, o texto diz que é escolha.
-7. Ao fim de cada ciclo: rode `node .claude/skills/design-docs/check.mjs`, corrija os `✘` e some uma linha em `.tmp/iteracoes.md`:
+7. Ao fim de cada ciclo: rode `node .claude/skills/design-docs/check.mjs`, corrija os `✘` e some uma linha em `.claude/processo/iteracoes.md`:
    `- [documento] ciclo N — o que a IA errou → o que mudou no prompt → resultado`
 8. PRD, RFC e FDD seguem o formato dos prompts do curso, com no mínimo as seções obrigatórias do enunciado como títulos (o `check.mjs` procura por elas). Nenhum plugin do professor gera esses três documentos.
-9. Arquivo de trabalho (ledger, iterações, relatórios de análise) fica em `.tmp/`, fora do git. Em `docs/` entra só o que o desafio pede: `PRD.md`, `RFC.md`, `FDD.md`, `TRACKER.md` e `adrs/`. Plugin que grava em `docs/` por padrão roda com a saída apontada para `.tmp/`.
+9. Evidência do processo (ledger, iterações, rastro) fica em `.claude/processo/`, versionada. Rascunho e relatório de análise ficam em `.tmp/`, fora do git. Em `docs/` entra só o que o desafio pede: `PRD.md`, `RFC.md`, `FDD.md`, `TRACKER.md` e `adrs/`. Plugin que grava em `docs/` por padrão roda com a saída apontada para `.tmp/`.
+10. Fala imprecisa não vira garantia. Se a reunião disse algo com condição, limite ou ambiguidade, o documento repete com a mesma condição, limite ou ambiguidade e aponta o que fica para o FDD definir.
+11. Afirmação de participante que não se verifica no projeto (experiência anterior, estimativa, "padrão de mercado") aparece atribuída a quem disse, nunca como fato medido.
 
 ## Plugins do professor (`devfullcycle/claude-mkt-place`) neste desafio
 
@@ -33,7 +35,7 @@ Faça **uma etapa por vez**, no máximo que foi pedido. Nunca gere o pacote inte
 
 ## Etapas (ordem)
 
-### 1. Ledger da transcrição → `.tmp/ledger.md`, seção `## Transcrição`
+### 1. Ledger da transcrição → `.claude/processo/ledger.md`, seção `## Transcrição`
 
 ```
 Leia TRANSCRICAO.md inteira, turno por turno. Para CADA turno, extraia 0 ou mais itens nesta tabela markdown:
@@ -64,7 +66,7 @@ Depois rode node .claude/skills/design-docs/check.mjs. Para cada linha com ✘, 
 
 Revisão humana: abra a transcrição em 10 timestamps aleatórios do ledger e confira se a citação está lá.
 
-### 2. Ledger do código → `.tmp/ledger.md`, seção `## Código`
+### 2. Ledger do código → `.claude/processo/ledger.md`, seção `## Código`
 
 ```
 Leia src/ e prisma/schema.prisma. Liste o que a feature de webhooks precisa tocar ou reusar:
@@ -83,7 +85,7 @@ IDs: C-001, C-002…
 - Formato: a variante do MADR usada no curso (plugin `adrs-management`). Cabeçalho com `**Status:**`, `**Data:**` e, quando fizer sentido, `**ADRs relacionados:**`. Depois estas seções:
   - Contexto: o problema e o que foi dito na reunião (linhas `T-`).
   - Fatores motivadores: 4 a 6 bullets, uma frase cada.
-  - Alternativas consideradas: até 3 opções, a escolhida e as linhas `ALTERNATIVA` do ledger.
+  - Alternativas consideradas: a opção escolhida e as linhas `ALTERNATIVA` do ledger, cada uma com o motivo do descarte.
   - Decisão: a opção escolhida e por quê.
   - Prós e contras das opções: 3 a 4 bullets por opção.
   - Consequências: positivas e negativas, com o trade-off explícito.
@@ -117,14 +119,17 @@ IDs: C-001, C-002…
 | ID | Documento | Tipo | Conteúdo (resumo) | Fonte | Localização |
 ```
 
+- Parta de `.claude/processo/rastro.md`: ele lista as linhas do ledger usadas em cada documento.
 - `ID` é o mesmo que aparece no documento (`PRD-FR-01`, `RFC-ALT-01`, `ADR-002`…). `Fonte` = `TRANSCRICAO` ou `CODIGO`. `Localização` copiada do ledger.
 - ≥ 80% dos itens dos documentos têm linha. ≥ 70% das linhas são `TRANSCRICAO` com timestamp válido. ≥ 5 linhas `CODIGO` com caminho real.
 - Linha sem `Localização` no ledger = item inventado. Remova do documento ou ache a origem.
 
 ### 8. README do processo → `README.md` (substitui o enunciado)
 
-- Seções: Sobre o desafio, Ferramentas de IA utilizadas, Workflow adotado, Prompts customizados (≥ 2 em blocos de código), Iterações e ajustes (a partir de `.tmp/iteracoes.md`), Como navegar a entrega.
+- Seções: Sobre o desafio, Ferramentas de IA utilizadas, Workflow adotado, Prompts customizados (≥ 2 em blocos de código), Iterações e ajustes (a partir de `.claude/processo/iteracoes.md`), Como navegar a entrega.
 - Descreva o que de fato aconteceu, incluindo o uso deste skill.
+- Mantenha um link para o enunciado original: o repositório base ou a versão antiga do `README.md` no histórico do fork.
+- Cada iteração entra com o erro, a correção e o resultado, como está no log.
 
 ### 9. Revisão final
 
